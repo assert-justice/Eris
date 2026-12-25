@@ -1,4 +1,5 @@
 using ErisLogging;
+using ErisMath;
 using Prion.Node;
 
 namespace SpoonWitch.Ui;
@@ -7,6 +8,9 @@ public abstract class SwUiNode
 {
     public readonly List<SwUiNode> Children = [];
     public SwUiNode? Parent{get; private set;}
+    public virtual ErVec2 MinSize => ErVec2.Zero;
+    protected ErVec2 Size = ErVec2.Zero;
+    protected ErVec2 Position = ErVec2.Zero;
     private bool _IsVisible = false;
     public bool IsVisible
     {
@@ -93,6 +97,9 @@ public abstract class SwUiNode
                     break;
                 case "menu":
                     uiNode = new SwMenu(priNode);
+                    break;
+                case "label":
+                    uiNode = new SwLabel(priNode);
                     break;
                 default:
                     ErLog.Warn($"unknown node type '{type}'");

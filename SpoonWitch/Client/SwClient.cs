@@ -9,7 +9,7 @@ namespace SpoonWitch.Client;
 
 public class SwClient: IErApp
 {
-    private ErText? Text;
+    // private ErText? Text;
     private SwMenuHolder? MenuHolder;
     public void Init()
     {
@@ -22,8 +22,8 @@ public class SwClient: IErApp
         {
             return;
         }
-        int id = ErEngine.AssetManager.FontManager.GetFontId("default");
-        Text = new(id, 72, "aaaa\na  a", ErColor.Red);
+        // int id = ErEngine.AssetManager.FontManager.GetFontId("default");
+        // Text = new(id, 72, "aaaa\na  a", ErColor.Red);
     }
     public void Update(double dt)
     {
@@ -31,7 +31,8 @@ public class SwClient: IErApp
     }
     public void Draw(double ft, double fp)
     {
-        Text?.Draw(ErVec2.Zero);
+        // Text?.Draw(ErVec2.Zero);
+        MenuHolder?.Draw();
     }
     public void Dispose()
     {

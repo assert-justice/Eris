@@ -43,4 +43,12 @@ public class PsVm
     {
         return NodeStack.TryPop(out node!);
     }
+    public bool TryPop<T>(out T value)
+    {
+        value = default!;
+        if(!NodeStack.TryPeek(out var val)) return false;
+        if(!val.TryAs(out value)) return false;
+        NodeStack.Pop();
+        return true;
+    }
 }
