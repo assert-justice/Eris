@@ -38,9 +38,9 @@ public class ErLog
                 break;
             case TraceMode.Local:
                 stackTrace = new(true);
-                frame = stackTrace.GetFrame(2);
+                frame = stackTrace.GetFrame(2)!;
                 lineNumber = frame.GetFileLineNumber();
-                filename = Path.GetRelativePath(Directory.GetCurrentDirectory(), frame.GetFileName());
+                filename = Path.GetRelativePath(Directory.GetCurrentDirectory(), frame.GetFileName()!);
                 colNumber = frame.GetFileColumnNumber();
                 Console.Write($"({filename} {lineNumber}, {colNumber}): ");
                 Console.WriteLine(message);
@@ -51,9 +51,9 @@ public class ErLog
                 Console.WriteLine(message);
                 for (int idx = 2; idx < stackTrace.FrameCount; idx++)
                 {
-                    frame = stackTrace.GetFrame(idx);
+                    frame = stackTrace.GetFrame(idx)!;
                     lineNumber = frame.GetFileLineNumber();
-                    filename = Path.GetRelativePath(Directory.GetCurrentDirectory(), frame.GetFileName());
+                    filename = Path.GetRelativePath(Directory.GetCurrentDirectory(), frame.GetFileName()!);
                     colNumber = frame.GetFileColumnNumber();
                     Console.Write($"in {filename} on line {lineNumber}, column {colNumber}");
                     if(idx < stackTrace.FrameCount - 1) Console.WriteLine();
