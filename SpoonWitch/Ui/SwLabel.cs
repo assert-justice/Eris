@@ -1,4 +1,5 @@
 using ErisCore.Renderer;
+using ErisMath;
 using Prion.Node;
 
 namespace SpoonWitch.Ui;
@@ -6,6 +7,7 @@ namespace SpoonWitch.Ui;
 public class SwLabel : SwUiNode
 {
     private readonly ErText TextNode;
+    public override ErVec2 MinSize => TextNode.Size;
     public SwLabel(PriNode priNode) : base(priNode)
     {
         if(!priNode.TryGet("font_size", out float fontSize)) fontSize = 16;

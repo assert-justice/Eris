@@ -81,6 +81,7 @@ public class ErText
         char ch = Text[charIdx];
         double w = EmSize.X;
         double h = EmSize.Y;
+        H = h;
         charIdx++;
         if(ch == '\n')
         {

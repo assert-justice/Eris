@@ -10,7 +10,7 @@ public abstract class SwUiNode
     public SwUiNode? Parent{get; private set;}
     public virtual ErVec2 MinSize => ErVec2.Zero;
     protected ErVec2 Size = ErVec2.Zero;
-    protected ErVec2 Position = ErVec2.Zero;
+    public ErVec2 Position = ErVec2.Zero;
     private bool _IsVisible = false;
     public bool IsVisible
     {
@@ -72,7 +72,7 @@ public abstract class SwUiNode
     }
     protected virtual void Wake(){}
     protected virtual void Sleep(){}
-    protected void SetFocus(bool hasFocus)
+    public void SetFocus(bool hasFocus)
     {
         _HasFocus = hasFocus;
         if(hasFocus) GainFocus();
@@ -100,6 +100,9 @@ public abstract class SwUiNode
                     break;
                 case "label":
                     uiNode = new SwLabel(priNode);
+                    break;
+                case "button":
+                    uiNode = new SwButton(priNode);
                     break;
                 default:
                     ErLog.Warn($"unknown node type '{type}'");
