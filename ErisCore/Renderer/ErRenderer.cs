@@ -12,6 +12,8 @@ public class ErRenderer
     public ErVec2I WindowSize{get; private set;} = new(800, 600);
     private bool _IsFullscreen = true;
     public bool IsFullscreen => _IsFullscreen;
+    public ErVec2 ViewportSize{get; set;}
+    public ErVec2 ViewportPosition{get; set;}
     private ErColor ClearColor = ErColor.Black;
     internal ErRenderer(){}
     private readonly Stack<Action> CleanupStack = new();
@@ -77,5 +79,22 @@ public class ErRenderer
     {
         SDL.SetRenderDrawColor(Handle, ClearColor.R, ClearColor.G, ClearColor.B, ClearColor.A);
         SDL.RenderClear(Handle);
+    }
+    public void SetRenderTarget(nint target = 0)
+    {
+        if(target == 0) ResetRenderTarget();
+        else
+        {
+            SDL.SetRenderTarget(Handle, target);
+            SDL.GetTextureSize(target, out float w, out float h);
+            ViewportSize = new(w,h);
+            ViewportPosition = ErVec2.Zero;
+        }
+    }
+    public void ResetRenderTarget()
+    {
+        SDL.SetRenderTarget(Handle, 0);
+        ViewportSize = (ErVec2)WindowSize;
+        ViewportPosition = ErVec2.Zero;
     }
 }

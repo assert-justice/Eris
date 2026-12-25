@@ -32,6 +32,11 @@ internal class ErTextureManager
         }
         TextureLookup.TryAdd((texHandle, surfHandle), out _);
     }
+    public int AddTextureHandle(nint textureHandle)
+    {
+        TextureLookup.TryAdd((textureHandle, -1), out int id);
+        return id;
+    }
     public ErTexture GetTexture(int textureId)
     {
         var (texHandle, _) = TextureLookup.Get(textureId);

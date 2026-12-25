@@ -13,6 +13,7 @@ public class SwClient: IErApp
     // private ErText? Text;
     private SwMenuHolder? MenuHolder;
     public readonly SwInputProfileManager InputProfileManager = new();
+    private ErTexture RenderTexture;
     private readonly SwInputDevice UiInput = new();
     public void Init()
     {
@@ -33,6 +34,8 @@ public class SwClient: IErApp
         {
             UiInput.SetProfileAll(profile);
         }
+        int texId = ErTexture.CreateRenderTexture(SwApp.INTERNAL_WIDTH, SwApp.INTERNAL_HEIGHT);
+        RenderTexture = ErTexture.FromId(texId);
         // int id = ErEngine.AssetManager.FontManager.GetFontId("default");
         // Text = new(id, 72, "aaaa\na  a", ErColor.Red);
     }
@@ -52,7 +55,11 @@ public class SwClient: IErApp
     public void Draw(double ft, double fp)
     {
         // Text?.Draw(ErVec2.Zero);
+        ErEngine.Renderer.SetRenderTarget(RenderTexture.TextureHandle);
+        ErEngine.Renderer.Clear();
         MenuHolder?.Draw();
+        ErEngine.Renderer.ResetRenderTarget();
+        RenderTexture.Draw(ErVec2.Zero, (ErVec2)ErEngine.Renderer.WindowSize);
     }
     public void Dispose()
     {
