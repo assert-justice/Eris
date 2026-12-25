@@ -18,6 +18,11 @@ public class ErLog
         Write("ERROR", message, Logger.ErrorMode);
         Logger.OnError?.Invoke();
     }
+    public static void Throw(string message)
+    {
+        Error(message);
+        throw new(message);
+    }
     private static void Write(string prefix, string message, TraceMode traceMode)
     {
         Console.Write(prefix);

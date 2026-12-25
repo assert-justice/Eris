@@ -3,45 +3,24 @@ using ErisCore.Renderer;
 using ErisLogging;
 using ErisMath;
 using Prion;
+using SpoonWitch.Ui;
 
 namespace SpoonWitch.Client;
 
 public class SwClient: IErApp
 {
     private ErText? Text;
+    private SwMenuHolder? MenuHolder;
     public void Init()
     {
         SwApp.Settings.Load();
-        // load manifest
-        string manPath = Path.Join(SwApp.GameDataPath, "manifest.json");
-        if(!PriLoad.TryLoadJson(manPath, out var manifest, out var error))
+        if (!TryLoadManifest())
         {
-            ErLog.Error($"failed to load manifest with error: {error}");
             return;
         }
-        string filepath, alias;
-        int idx;
-        // register fonts
-        idx = 0;
-        foreach (var item in manifest.Get("fonts").Values)
+        if(!TryInitMenus())
         {
-            if(!item.TryGet("filepath", out filepath))
-            {
-                ErLog.Error($"missing font filepath {idx}");
-                return;
-            }
-            if(!item.TryGet("alias", out alias))
-            {
-                ErLog.Error($"missing font alias{idx}");
-                return;
-            }
-            filepath = Path.Join(SwApp.GameDataPath, filepath);
-            if(!ErEngine.AssetManager.TryAddFont(filepath, alias))
-            {
-                ErLog.Error($"failed to add font {idx}");
-                return;
-            }
-            idx++;
+            return;
         }
         int id = ErEngine.AssetManager.FontManager.GetFontId("default");
         Text = new(id, 72, "aaaa\na  a", ErColor.Red);
@@ -57,5 +36,59 @@ public class SwClient: IErApp
     public void Dispose()
     {
         SwApp.Settings.Save();
+    }
+    private static bool TryLoadManifest()
+    {
+        string manPath = Path.Join(SwApp.GameDataPath, "manifest.json");
+        if(!PriLoad.TryLoadJson(manPath, out var manifest, out var error))
+        {
+            ErLog.Error($"failed to load manifest with error: {error}");
+            return false;
+        }
+        string filepath, alias;
+        int idx;
+        // register fonts
+        idx = 0;
+        foreach (var item in manifest.Get("fonts").Values)
+        {
+            if(!item.TryGet("filepath", out filepath))
+            {
+                ErLog.Error($"missing font filepath {idx}");
+                return false;
+            }
+            if(!item.TryGet("alias", out alias))
+            {
+                ErLog.Error($"missing font alias{idx}");
+                return false;
+            }
+            filepath = Path.Join(SwApp.GameDataPath, filepath);
+            if(!ErEngine.AssetManager.TryAddFont(filepath, alias))
+            {
+                ErLog.Error($"failed to add font {idx}");
+                return false;
+            }
+            idx++;
+        }
+        return true;
+    }
+    private bool TryInitMenus()
+    {
+        string menuPath = Path.Join(SwApp.GameDataPath, "menus.json");
+        if(!PriLoad.TryLoadJson(menuPath, out var menuData, out var error))
+        {
+            ErLog.Error($"failed to load menus.json with error: {error}");
+            return false;
+        }
+        if(!SwUiNode.TryFromPrion(menuData, out var uiNode))
+        {
+            return false;
+        }
+        if(uiNode is not SwMenuHolder menuHolder)
+        {
+            ErLog.Error($"expected root ui node to be a menu holder, instead found {uiNode}");
+            return false;
+        }
+        MenuHolder = menuHolder;
+        return true;
     }
 }
