@@ -38,6 +38,20 @@ public class SwMenuHolder : SwUiNode
         HandleQueued();
         CurrentMenu?.Draw();
     }
+    public override void HandleInput(SwUiEvent uiEvent)
+    {
+        base.HandleInput(uiEvent);
+        switch (uiEvent)
+        {
+            case SwUiEvent.Cancel:
+                PopMenu();
+                // todo: handle pausing
+                break;
+            default:
+                CurrentMenu?.HandleInput(uiEvent);
+                break;
+        }
+    }
     public void SetMenu(string menuId)
     {
         if (!MenuLookup.ContainsKey(menuId))

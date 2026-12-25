@@ -3,6 +3,7 @@ using ErisCore.Renderer;
 using ErisLogging;
 using ErisMath;
 using Prion;
+using SpoonWitch.Input;
 using SpoonWitch.Ui;
 
 namespace SpoonWitch.Client;
@@ -11,6 +12,8 @@ public class SwClient: IErApp
 {
     // private ErText? Text;
     private SwMenuHolder? MenuHolder;
+    public readonly SwInputProfileManager InputProfileManager = new();
+    private readonly SwInputDevice UiInput = new();
     public void Init()
     {
         SwApp.Settings.Load();
@@ -22,12 +25,29 @@ public class SwClient: IErApp
         {
             return;
         }
+        if (!InputProfileManager.TryLoad())
+        {
+            return;
+        }
+        if(InputProfileManager.TryGetProfile("default", out var profile))
+        {
+            UiInput.SetProfileAll(profile);
+        }
         // int id = ErEngine.AssetManager.FontManager.GetFontId("default");
         // Text = new(id, 72, "aaaa\na  a", ErColor.Red);
     }
     public void Update(double dt)
     {
-        //
+        if(MenuHolder is not null && MenuHolder.IsVisible)
+        {
+            UiInput.Poll();
+            if(UiInput.UiConfirmJustDown) MenuHolder.HandleInput(SwUiEvent.Confirm);
+            else if(UiInput.UiCancelJustDown) MenuHolder.HandleInput(SwUiEvent.Cancel);
+            else if(UiInput.UiUpJustDown && !UiInput.UiDownJustDown) MenuHolder.HandleInput(SwUiEvent.Up);
+            else if(!UiInput.UiUpJustDown && UiInput.UiDownJustDown) MenuHolder.HandleInput(SwUiEvent.Down);
+            else if(UiInput.UiLeftJustDown && !UiInput.UiRightJustDown) MenuHolder.HandleInput(SwUiEvent.Left);
+            else if(!UiInput.UiLeftJustDown && UiInput.UiRightJustDown) MenuHolder.HandleInput(SwUiEvent.Right);
+        }
     }
     public void Draw(double ft, double fp)
     {

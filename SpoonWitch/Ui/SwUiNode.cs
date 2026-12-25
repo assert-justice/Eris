@@ -60,6 +60,7 @@ public abstract class SwUiNode
             if(child.IsVisible) child.Draw();
         }
     }
+    public virtual void HandleInput(SwUiEvent uiEvent){}
     protected void SetVisible(bool isVisible)
     {
         _IsVisible = isVisible;
